@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <meta name="theme-color" content="#0b1220" />
+  <title>ApexAlpha AI — Indian Stock & Gold Screener</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="stylesheet" href="/static/styles.css" />
+  <script src="https://unpkg.com/lightweight-charts@4.2.1/dist/lightweight-charts.standalone.production.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container">
+      <div class="topbar-row">
+        <div class="brand">
+          <span class="brand-dot"></span>
+          <span>ApexAlpha <span class="gold">AI</span></span>
+        </div>
+
+        <div class="search-wrap">
+          <input id="global-search" class="search-input" type="text" placeholder="Search NSE/BSE stock or Gold (e.g. RELIANCE, TCS, GOLDBEES)..." autocomplete="off" />
+          <div id="search-dropdown" class="search-dropdown"></div>
+        </div>
+
+        <div class="top-actions">
+          <button id="btn-live" class="btn" title="Auto-refresh interval">⚡ Live: 30s</button>
+          <button id="btn-phone" class="btn btn-gold">📱 Phone Link</button>
+          <button id="btn-settings" class="btn">⚙️ AI Keys</button>
+        </div>
+      </div>
+
+      <div id="pulse-strip" class="pulse-strip">
+        <div class="pulse-pill"><span class="spinner"></span> Loading live pulse...</div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <nav class="desktop-tabs">
+      <button class="tab-btn active" data-tab="screener">📊 AI Screener (Buy/Sell)</button>
+      <button class="tab-btn" data-tab="gold">🪙 Gold Timing (MCX/Spot)</button>
+      <button class="tab-btn" data-tab="analyze">🔬 Deep Stock Analysis</button>
+      <button class="tab-btn" data-tab="news">📰 News Price-Impact AI</button>
+    </nav>
+
+    <!-- TAB 1: SCREENER -->
+    <section id="tab-screener" class="tab-panel">
+      <div class="card">
+        <div class="card-title">
+          <span>NSE/BSE & Gold Strategy Screener</span>
+          <button id="btn-refresh-screener" class="btn">↻ Refresh Live</button>
+        </div>
+
+        <div class="filter-bar">
+          <button class="chip active" data-cat="all">All Assets</button>
+          <button class="chip" data-cat="stocks">Indian Stocks (NSE)</button>
+          <button class="chip" data-cat="gold">Gold & Silver</button>
+          <span style="width:1px;height:20px;background:var(--border);"></span>
+          <button class="chip active" data-sig="ALL">All Signals</button>
+          <button class="chip" data-sig="BUY">BUY Only</button>
+          <button class="chip" data-sig="SELL">SELL Only</button>
+          <button id="toggle-80" class="chip toggle-80" title="Show only tickers where at least one backtested strategy achieved >= 80% historical win rate">
+            ★ ≥80% Win-Rate Verified Only
+          </button>
+        </div>
+
+        <div id="screener-status" class="muted" style="font-size:0.8rem; margin-bottom:10px;"></div>
+
+        <div class="table-wrap desktop-table">
+          <table>
+            <thead>
+              <tr>
+                <th>Asset</th>
+                <th>Live Price</th>
+                <th>Chg %</th>
+                <th>AI Signal</th>
+                <th>Best Strategy (3Y Backtest)</th>
+                <th>Entry Zone</th>
+                <th>Target 1 / SL</th>
+                <th>RSI(14)</th>
+                <th>P/E</th>
+              </tr>
+            </thead>
+            <tbody id="screener-tbody"></tbody>
+          </table>
+        </div>
+
+        <div id="screener-mobile" class="mobile-cards"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: GOLD TIMING -->
+    <section id="tab-gold" class="tab-panel" style="display:none;">
+      <div id="gold-content"><div class="card"><span class="spinner"></span> Loading Gold timing & macro drivers...</div></div>
+    </section>
+
+    <!-- TAB 3: DEEP STOCK ANALYSIS -->
+    <section id="tab-analyze" class="tab-panel" style="display:none;">
+      <div id="analyze-content"><div class="card"><span class="spinner"></span> Loading full technical, valuation & sentiment analysis...</div></div>
+    </section>
+
+    <!-- TAB 4: NEWS IMPACT AI -->
+    <section id="tab-news" class="tab-panel" style="display:none;">
+      <div class="card">
+        <div class="card-title">
+          <span>📰 Breaking News → Stock / Gold Price Impact Predictor</span>
+          <span id="ai-engine-badge" class="badge b-blue">Financial NLP + Gemini Ready</span>
+        </div>
+        <p class="muted" style="font-size:0.85rem; margin-top:0;">
+          Paste any news headline, earnings announcement, RBI/Fed policy update, or rumor to forecast how it is likely to impact the asset's price.
+        </p>
+        <div class="grid-2" style="margin-bottom:12px;">
+          <div>
+            <label class="metric-label" style="display:block;">Stock / Gold Symbol</label>
+            <input id="news-symbol" class="form-control" value="RELIANCE.NS" placeholder="e.g. RELIANCE.NS, TCS.NS, GOLDBEES.NS, GC=F" />
+          </div>
+          <div>
+            <label class="metric-label" style="display:block;">Quick Example Scenarios</label>
+            <select id="news-preset" class="form-control">
+              <option value="">-- Choose a sample news event --</option>
+              <option value="Company wins Rs 4,800 crore defence order; Q3 EBITDA margin beats estimates">Defence/Infra Order Win + Margin Beat</option>
+              <option value="RBI surprises with 25 bps repo rate cut and dovish liquidity stance">RBI Rate Cut (25 bps)</option>
+              <option value="US Fed signals hawkish rate hike pause; US Dollar DXY surges 1.2%">Strong US Dollar / Hawkish Fed (Gold Test)</option>
+              <option value="Company reports 19% YoY drop in net profit due to margin pressure and regulatory penalty">Earnings Miss + Regulatory Penalty</option>
+              <option value="Central banks step up gold reserves buying amid geopolitical tensions">Central Bank Gold Buying / Geopolitics</option>
+            </select>
+          </div>
+        </div>
+        <div style="margin-bottom:12px;">
+          <label class="metric-label" style="display:block;">News Headline or Article Snippet</label>
+          <textarea id="news-text" class="form-control" rows="3" placeholder="Enter news headline or full event details..."></textarea>
+        </div>
+        <button id="btn-run-news-ai" class="btn btn-primary">🔮 Predict Price Impact</button>
+      </div>
+      <div id="news-ai-result"></div>
+    </section>
+
+    <div class="disclaimer">
+      <strong>Market Data & Strategy Disclaimer:</strong> Live/near-realtime quotes via Yahoo Finance (plus optional TwelveData API). Historical backtest win rates (including strategies ≥80%) reflect past 3-year daily simulation and do <strong>not</strong> guarantee future profits. This tool is for research and decision support—always manage position sizing and verify orders with your SEBI-registered broker.
+    </div>
+  </main>
+
+  <!-- MOBILE BOTTOM NAV -->
+  <nav class="mobile-bottom-nav">
+    <button class="mnav-btn active" data-tab="screener"><span>📊</span><span>Screener</span></button>
+    <button class="mnav-btn" data-tab="gold"><span>🪙</span><span>Gold</span></button>
+    <button class="mnav-btn" data-tab="analyze"><span>🔬</span><span>Analysis</span></button>
+    <button class="mnav-btn" data-tab="news"><span>📰</span><span>News AI</span></button>
+  </nav>
+
+  <!-- PHONE LINK / QR MODAL -->
+  <div id="modal-phone" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="card-title">
+        <span>📱 Open on Your Phone</span>
+        <button class="btn" onclick="closeModal('modal-phone')">✕</button>
+      </div>
+      <div id="phone-modal-body"><span class="spinner"></span> Generating mobile link & QR code...</div>
+    </div>
+  </div>
+
+  <!-- SETTINGS MODAL -->
+  <div id="modal-settings" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="card-title">
+        <span>⚙️ Optional AI & Real-Time Keys</span>
+        <button class="btn" onclick="closeModal('modal-settings')">✕</button>
+      </div>
+      <p class="muted" style="font-size:0.82rem; margin-top:0;">
+        Everything works free out-of-the-box. Add keys below for Gemini 4 deep news reasoning or TwelveData tick-level quotes.
+      </p>
+      <div style="margin-bottom:10px;">
+        <label class="metric-label" style="display:block;">Gemini API Key (Optional)</label>
+        <input id="inp-gemini" type="password" class="form-control" placeholder="AIza..." />
+      </div>
+      <div style="margin-bottom:10px;">
+        <label class="metric-label" style="display:block;">Gemini Model</label>
+        <input id="inp-gemini-model" class="form-control" value="gemini-4-hydrogen" />
+      </div>
+      <div style="margin-bottom:14px;">
+        <label class="metric-label" style="display:block;">TwelveData API Key (Optional Real-Time)</label>
+        <input id="inp-td" type="password" class="form-control" placeholder="Optional TwelveData key" />
+      </div>
+      <button id="btn-save-settings" class="btn btn-primary" style="width:100%; justify-content:center;">Save Settings</button>
+      <div id="settings-msg" class="muted" style="font-size:0.8rem; margin-top:8px;"></div>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
